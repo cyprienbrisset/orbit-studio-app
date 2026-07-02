@@ -1,138 +1,142 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orbits — Cockpit Kubernetes & GitOps natif macOS</title>
-  <meta name="description" content="Orbits : une console spatiale native macOS pour piloter vos clusters Kubernetes et vos dépôts GitHub. Traçabilité commit → build → déploiement, shell intégré, conformité." />
-  <meta property="og:title" content="Orbits — Cockpit Kubernetes & GitOps" />
-  <meta property="og:description" content="Pilotez vos clusters et vos dépôts depuis une console spatiale native macOS." />
-  <meta property="og:type" content="website" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Orbits — Poste de pilotage Kubernetes & GitOps pour macOS</title>
+<meta name="description" content="Orbits : une application native macOS pour piloter vos clusters Kubernetes et vos dépôts GitHub. Traçabilité commit → build → déploiement, shell intégré, navigateur de données, conformité." />
+<meta property="og:title" content="Orbits — Poste de pilotage Kubernetes & GitOps" />
+<meta property="og:description" content="Piloter vos clusters et vos dépôts depuis une application native macOS." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="starfield"></div>
-  <div class="glow glow-1"></div>
-  <div class="glow glow-2"></div>
 
-  <!-- NAV -->
-  <header class="nav">
-    <div class="brand">
-      <span class="brand-mark">🛰️</span>
-      <span class="brand-name">Orbits</span>
-      <span class="brand-sub">by Wakastellar</span>
-    </div>
-    <nav class="nav-links">
-      <a href="#features">Fonctionnalités</a>
-      <a href="#install">Installation</a>
-      <a class="ghost" href="https://github.com/cyprienbrisset/orbit-studio-app/releases/latest" target="_blank" rel="noopener">Releases</a>
-    </nav>
-  </header>
+<header class="topbar">
+  <div class="wordmark">ORBITS<span class="reg">®</span></div>
+  <div class="topmeta">
+    <span>v0.1.0</span>
+    <span class="sep">/</span>
+    <span>macOS · universal</span>
+    <a href="https://github.com/cyprienbrisset/orbit-studio-app/releases" target="_blank" rel="noopener">releases ↗</a>
+  </div>
+</header>
 
+<main>
   <!-- HERO -->
-  <main class="hero">
-    <div class="pills">
-      <span class="pill pill-cyan">macOS&nbsp;26</span>
-      <span class="pill pill-violet">Universal · Intel + Apple&nbsp;Silicon</span>
-      <span class="pill pill-green">Swift&nbsp;6 · SwiftUI</span>
-      <span class="pill">🇫🇷 Made in France</span>
-    </div>
-
-    <h1>Une console <span class="accent">spatiale</span><br/>pour vos clusters &amp; vos dépôts</h1>
-    <p class="lede">
-      <strong>Orbits</strong> agrège Kubernetes et GitHub dans une interface native macOS :
-      de la <em>capsule</em> en production jusqu'au <em>commit</em> qui l'a produite — avec
-      shell intégré, actions auditées et indicateurs de conformité.
+  <section class="hero">
+    <p class="kicker reveal">Kubernetes &nbsp;·&nbsp; GitOps &nbsp;·&nbsp; application native macOS</p>
+    <h1 class="reveal d1">
+      Le poste de pilotage<br/>
+      de vos clusters, <span class="ital">enfin</span> lisible.
+    </h1>
+    <p class="lede reveal d2">
+      Orbits réunit Kubernetes et GitHub dans une seule interface native.
+      De la capsule en production jusqu'au commit qui l'a produite — avec shell
+      intégré, navigateur de données et indicateurs de conformité.
     </p>
 
-    <div class="cta">
-      <a class="btn-download" href="https://github.com/cyprienbrisset/orbit-studio-app/releases/latest/download/Orbits-0.1.0-universal.dmg">
-        <span class="btn-icon">⬇</span>
-        <span class="btn-text">
-          <strong>Télécharger pour macOS</strong>
-          <small>.dmg universel · v0.1.0 · ~39 Mo</small>
-        </span>
+    <div class="actions reveal d3">
+      <a class="download" href="https://github.com/cyprienbrisset/orbit-studio-app/releases/latest/download/Orbits-0.1.0-universal.dmg">
+        <span class="dl-main">Télécharger&nbsp;·&nbsp;.dmg</span>
+        <span class="dl-sub">Intel + Apple Silicon — 46 Mo</span>
       </a>
-      <a class="btn-ghost" href="https://github.com/cyprienbrisset/orbit-studio-app/releases" target="_blank" rel="noopener">Toutes les versions →</a>
+      <a class="secondary" href="#index">Explorer les fonctions</a>
     </div>
 
-    <!-- Illustration : chaîne de traçabilité (pas de capture d'écran) -->
-    <div class="trace">
-      <div class="trace-node"><span>🌿</span>Commit</div>
-      <div class="trace-link"></div>
-      <div class="trace-node"><span>🔨</span>Build</div>
-      <div class="trace-link"></div>
-      <div class="trace-node"><span>📦</span>Image</div>
-      <div class="trace-link"></div>
-      <div class="trace-node"><span>🚀</span>Déploiement</div>
-      <div class="trace-link"></div>
-      <div class="trace-node"><span>🛰️</span>Capsule</div>
-    </div>
-  </main>
+    <!-- Bandeau instrument (spec sheet) -->
+    <dl class="specsheet reveal d4">
+      <div><dt>Cible</dt><dd>Kubernetes, GitHub, ArgoCD / Flux</dd></div>
+      <div><dt>Runtime</dt><dd>Swift 6 · SwiftUI</dd></div>
+      <div><dt>Sécurité</dt><dd>Keychain · actions auditées</dd></div>
+      <div><dt>Origine</dt><dd>Wakastellar · France</dd></div>
+    </dl>
+  </section>
 
-  <!-- FEATURES -->
-  <section id="features" class="section">
-    <h2>Tout l'écosystème, en orbite</h2>
-    <div class="grid">
-      <article class="card">
-        <div class="card-ico">📦</div>
-        <h3>Capsules &amp; Shell intégré</h3>
-        <p>Pods en direct, santé, logs <code>-f</code>, describe, YAML — et un vrai <strong>terminal interne</strong> (kubectl exec) sans quitter l'app.</p>
-      </article>
-      <article class="card">
-        <div class="card-ico">🚀</div>
-        <h3>Lancement &amp; traçabilité</h3>
-        <p>Déploiements, rollout, scale, rollback, port-forward. Colonnes <strong>commit</strong> &amp; <strong>sync</strong>, vue <strong>dérive multi-env</strong>.</p>
-      </article>
-      <article class="card">
-        <div class="card-ico">📁</div>
-        <h3>Galaxies (GitHub)</h3>
-        <p>Graphe de commits, PR, CI, <strong>arbre de dépendances</strong> (npm transitif…) et <strong>README / licence</strong> rendus proprement.</p>
-      </article>
-      <article class="card">
-        <div class="card-ico">📖</div>
-        <h3>Journal de bord</h3>
-        <p>Audit complet, <strong>posture de conformité</strong> interactive (ISO 27001 · NIS2 · RGPD · HDS) et sécurité CVE (Trivy).</p>
-      </article>
-      <article class="card">
-        <div class="card-ico">🔨</div>
-        <h3>Hangar</h3>
-        <p>Historique persistant des builds <strong>Kaniko</strong> &amp; <strong>GitHub CI/CD</strong>, logs, tendances, commit cliquable.</p>
-      </article>
-      <article class="card">
-        <div class="card-ico">🛤️</div>
-        <h3>Station GitOps</h3>
-        <p>ArgoCD &amp; Flux (sync/reconcile), certificats, secrets, réseau/mTLS, quotas, manifestes YAML.</p>
-      </article>
-      <article class="card">
-        <div class="card-ico">🌀</div>
-        <h3>Topologie 3D</h3>
-        <p>Carte spatiale : galaxie = cluster, étoile = namespace, planète = workload. Navigation immersive.</p>
-      </article>
-      <article class="card">
-        <div class="card-ico">🔐</div>
-        <h3>Sécurité &amp; conformité</h3>
-        <p>Secrets au Keychain, actions tracées, garde-fous prod, hébergement 🇫🇷 — au cœur du produit.</p>
-      </article>
+  <!-- CHAÎNE -->
+  <section class="chain">
+    <span class="chain-label">Traçabilité</span>
+    <div class="chain-row">
+      <span>commit</span><i></i><span>build</span><i></i><span>image</span><i></i><span>déploiement</span><i></i><span>capsule</span>
     </div>
   </section>
 
-  <!-- INSTALL -->
-  <section id="install" class="section section-install">
-    <h2>Installation</h2>
-    <ol class="steps">
-      <li><span class="step-n">1</span> Téléchargez le <strong>.dmg universel</strong> (Intel + Apple Silicon).</li>
-      <li><span class="step-n">2</span> Glissez <strong>Orbits.app</strong> dans <code>/Applications</code>.</li>
-      <li><span class="step-n">3</span> Au premier lancement (app non notarisée), autorisez-la :
-        <pre><code>xattr -dr com.apple.quarantine /Applications/Orbits.app</code></pre>
+  <!-- INDEX DES FONCTIONS -->
+  <section id="index" class="index">
+    <header class="section-head">
+      <span class="num">§</span>
+      <h2>Neuf modules, une console</h2>
+    </header>
+    <ol class="features">
+      <li>
+        <span class="fnum">01</span>
+        <div><h3>Capsules</h3><p>Pods en direct, santé, logs en suivi, <em>shell intégré</em> (PTY), describe & YAML.</p></div>
+      </li>
+      <li>
+        <span class="fnum">02</span>
+        <div><h3>Lancement</h3><p>Rollout, scale, rollback, port-forward. Colonnes commit & sync, dérive multi-environnement.</p></div>
+      </li>
+      <li>
+        <span class="fnum">03</span>
+        <div><h3>Galaxies</h3><p>Graphe de commits, PR, CI, arbre de dépendances, README & licence, comparaison de branches.</p></div>
+      </li>
+      <li>
+        <span class="fnum">04</span>
+        <div><h3>Données</h3><p>Navigateur natif Postgres / MongoDB / S3 — navigation, aperçu en grille, requêtes en <em>lecture seule</em>.</p></div>
+      </li>
+      <li>
+        <span class="fnum">05</span>
+        <div><h3>Hangar</h3><p>Historique persistant des builds Kaniko & GitHub CI/CD, logs, tendances.</p></div>
+      </li>
+      <li>
+        <span class="fnum">06</span>
+        <div><h3>Journal de bord</h3><p>Audit complet, posture de conformité interactive (ISO 27001 · NIS2 · RGPD · HDS), sécurité CVE.</p></div>
+      </li>
+      <li>
+        <span class="fnum">07</span>
+        <div><h3>Station</h3><p>ArgoCD & Flux, certificats, secrets, réseau / mTLS, quotas, manifestes YAML.</p></div>
+      </li>
+      <li>
+        <span class="fnum">08</span>
+        <div><h3>Radar</h3><p>Alertes live et historique, activité GitHub (commits, PR, merges).</p></div>
+      </li>
+      <li>
+        <span class="fnum">09</span>
+        <div><h3>Topologie</h3><p>Carte 3D des clusters : galaxie = cluster, étoile = namespace, planète = workload.</p></div>
       </li>
     </ol>
-    <p class="note">⚠️ Orbits ne stocke aucun secret en clair : vos tokens GitHub restent dans le <strong>Keychain macOS</strong>. Pour les décisions de conformité, validez avec votre RSSI.</p>
   </section>
 
-  <footer class="footer">
-    <div>🛰️ <strong>Orbits</strong> — © Wakastellar</div>
-    <div class="footer-sub">Hébergement 🇫🇷 · Sécurité &amp; conformité au cœur du produit</div>
-  </footer>
+  <!-- INSTALLATION -->
+  <section class="install">
+    <header class="section-head">
+      <span class="num">↳</span>
+      <h2>Installation</h2>
+    </header>
+    <div class="install-grid">
+      <ol class="install-steps">
+        <li><b>01</b> Télécharger le <em>.dmg universel</em> (Intel + Apple Silicon).</li>
+        <li><b>02</b> Glisser <em>Orbits.app</em> dans <code>/Applications</code>.</li>
+        <li><b>03</b> Premier lancement — autoriser l'app non notarisée :</li>
+      </ol>
+      <pre class="term"><span class="prompt">$</span> xattr -dr com.apple.quarantine /Applications/Orbits.app</pre>
+    </div>
+    <p class="disclaimer">Aucun secret en clair : les tokens restent dans le Keychain macOS. Les indicateurs de conformité sont des aides — validation RSSI requise.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wordmark small">ORBITS</div>
+  <div class="foot-meta">
+    <span>© Wakastellar</span>
+    <span class="sep">/</span>
+    <span>Hébergement France</span>
+    <span class="sep">/</span>
+    <a href="https://github.com/cyprienbrisset/orbit-studio-app" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</footer>
+
 </body>
 </html>
