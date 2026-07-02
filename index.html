@@ -4,137 +4,215 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Orbits — Poste de pilotage Kubernetes & GitOps pour macOS</title>
-<meta name="description" content="Orbits : une application native macOS pour piloter vos clusters Kubernetes et vos dépôts GitHub. Traçabilité commit → build → déploiement, shell intégré, navigateur de données, conformité." />
+<meta name="description" content="Orbits : application native macOS pour piloter vos clusters Kubernetes et vos dépôts GitHub. Traçabilité commit → build → déploiement, shell intégré, navigateur de données, conformité." />
 <meta property="og:title" content="Orbits — Poste de pilotage Kubernetes & GitOps" />
 <meta property="og:description" content="Piloter vos clusters et vos dépôts depuis une application native macOS." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css" />
+<style>
+:root{
+  --ink:#090a0e; --ink-2:#0e1017; --card:#0f1219;
+  --paper:#eceades; --dim:#9b9c97; --faint:#63656b;
+  --line:rgba(236,234,221,.13); --line-2:rgba(236,234,221,.06);
+  --accent:#5ce0ea; --accent-ink:#04171a; --amber:#e8b76b; --green:#78e3a3;
+  --serif:"Instrument Serif",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans); background:var(--ink); color:var(--paper);
+  line-height:1.55; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+/* Fond décoratif : couche fixe (peinte une seule fois, aucun coût au scroll) */
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(70% 50% at 78% -5%, rgba(92,224,234,.10), transparent 60%),
+    radial-gradient(60% 50% at 0% 100%, rgba(232,183,107,.06), transparent 55%);
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 clamp(22px,5vw,60px)}
+
+/* ---- Nav ---- */
+.nav{position:sticky;top:0;z-index:20;background:var(--ink);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{font-family:var(--mono);font-weight:600;letter-spacing:.26em;font-size:15px}
+.brand b{color:var(--accent);font-weight:600}
+.nav nav{display:flex;gap:26px;font-family:var(--mono);font-size:12.5px;color:var(--dim)}
+.nav nav a:hover{color:var(--paper)}
+.nav .cta{color:var(--accent-ink);background:var(--accent);padding:7px 14px;border-radius:2px;font-family:var(--sans);font-weight:600;font-size:13px}
+
+/* ---- Hero ---- */
+.hero{border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:1.55fr .95fr;gap:56px;align-items:center;padding:clamp(56px,11vh,120px) 0}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:26px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,6.6vw,86px);line-height:.98;letter-spacing:-.015em}
+h1 .it{font-style:italic;color:var(--amber)}
+.lede{margin-top:26px;max-width:54ch;font-size:clamp(16px,1.35vw,18.5px);color:var(--paper);opacity:.82}
+.buttons{margin-top:36px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.dl{display:inline-flex;flex-direction:column;gap:2px;background:var(--accent);color:var(--accent-ink);padding:14px 26px;border-radius:2px;transition:transform .12s,background .2s}
+.dl:hover{transform:translateY(-2px);background:#7ceff7}
+.dl b{font-size:15px}
+.dl small{font-family:var(--mono);font-size:11px;opacity:.72}
+.ghost{font-family:var(--mono);font-size:13px;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:3px}
+.ghost:hover{color:var(--paper);border-color:var(--accent)}
+
+/* Readout panel (colonne droite du hero) */
+.readout{border:1px solid var(--line);background:var(--ink-2);border-radius:3px}
+.readout .rhead{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.readout .rhead span{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.readout dl{padding:6px 0}
+.readout .row{display:flex;justify-content:space-between;gap:16px;padding:11px 16px;border-bottom:1px solid var(--line-2)}
+.readout .row:last-child{border-bottom:none}
+.readout dt{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.readout dd{font-size:13.5px;text-align:right}
+.readout dd.ok{color:var(--green)}
+.readout dd.ac{color:var(--accent)}
+
+/* ---- Trace ---- */
+.trace{border-bottom:1px solid var(--line)}
+.trace .wrap{display:flex;align-items:center;gap:26px;padding:26px 0;flex-wrap:wrap}
+.trace .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.trace .flow{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:13px;flex-wrap:wrap}
+.trace .flow i{width:24px;height:1px;background:linear-gradient(90deg,var(--accent),transparent);display:inline-block}
+.trace .flow b:last-child{color:var(--accent);font-weight:400}
+.trace .flow b{font-weight:400}
+
+/* ---- Sections ---- */
+.sec{padding:78px 0}
+.sec-h{display:flex;align-items:baseline;gap:16px;margin-bottom:40px}
+.sec-h .g{font-family:var(--mono);color:var(--accent);font-size:14px}
+.sec-h h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.4vw,48px);letter-spacing:-.01em}
+.sec-h p{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--faint);align-self:center}
+
+/* Feature grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.cell{background:var(--card);padding:26px 24px;transition:background .2s}
+.cell:hover{background:var(--ink-2)}
+.cell .fn{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.1em}
+.cell:hover .fn{color:var(--accent)}
+.cell h3{font-family:var(--serif);font-weight:400;font-size:24px;margin:12px 0 8px}
+.cell p{color:var(--paper);opacity:.72;font-size:14.5px}
+.cell em{color:var(--accent);font-style:normal}
+
+/* Install */
+.install{border-top:1px solid var(--line);background:var(--ink-2)}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.steps{list-style:none;display:flex;flex-direction:column;gap:20px}
+.steps li{display:flex;gap:14px;font-size:15.5px;align-items:baseline}
+.steps b{font-family:var(--mono);color:var(--accent);font-size:13px}
+.steps em{font-style:normal;font-weight:600}
+.term{font-family:var(--mono);font-size:13px;background:#05060a;border:1px solid var(--line);border-radius:3px;padding:20px;color:var(--paper);overflow-x:auto}
+.term .p{color:var(--accent);margin-right:10px}
+.note{margin-top:34px;border-left:2px solid var(--amber);background:rgba(232,183,107,.05);padding:15px 18px;color:var(--dim);font-size:13.5px;max-width:82ch}
+
+/* Footer */
+.foot{border-top:1px solid var(--line)}
+.foot .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:36px 0}
+.foot .brand{font-size:13px;letter-spacing:.3em}
+.foot .m{font-family:var(--mono);font-size:12px;color:var(--dim);display:flex;gap:12px;align-items:center}
+.foot .m .s{color:var(--faint)}
+.foot .m a{color:var(--accent)}
+
+@media(max-width:880px){
+  .hero .wrap{grid-template-columns:1fr;gap:40px}
+  .grid{grid-template-columns:1fr 1fr}
+  .ig{grid-template-columns:1fr}
+  .nav nav a:not(.cta){display:none}
+}
+@media(max-width:560px){ .grid{grid-template-columns:1fr} }
+</style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wordmark">ORBITS<span class="reg">®</span></div>
-  <div class="topmeta">
-    <span>v0.1.0</span>
-    <span class="sep">/</span>
-    <span>macOS · universal</span>
-    <a href="https://github.com/cyprienbrisset/orbit-studio-app/releases" target="_blank" rel="noopener">releases ↗</a>
+<header class="nav">
+  <div class="wrap">
+    <div class="brand">ORBITS<b>·</b></div>
+    <nav>
+      <a href="#modules">Modules</a>
+      <a href="#install">Installation</a>
+      <a href="https://github.com/cyprienbrisset/orbit-studio-app" target="_blank" rel="noopener">GitHub</a>
+      <a class="cta" href="https://github.com/cyprienbrisset/orbit-studio-app/releases/latest/download/Orbits-0.1.0-universal.dmg">Télécharger</a>
+    </nav>
   </div>
 </header>
 
-<main>
-  <!-- HERO -->
-  <section class="hero">
-    <p class="kicker reveal">Kubernetes &nbsp;·&nbsp; GitOps &nbsp;·&nbsp; application native macOS</p>
-    <h1 class="reveal d1">
-      Le poste de pilotage<br/>
-      de vos clusters, <span class="ital">enfin</span> lisible.
-    </h1>
-    <p class="lede reveal d2">
-      Orbits réunit Kubernetes et GitHub dans une seule interface native.
-      De la capsule en production jusqu'au commit qui l'a produite — avec shell
-      intégré, navigateur de données et indicateurs de conformité.
-    </p>
-
-    <div class="actions reveal d3">
-      <a class="download" href="https://github.com/cyprienbrisset/orbit-studio-app/releases/latest/download/Orbits-0.1.0-universal.dmg">
-        <span class="dl-main">Télécharger&nbsp;·&nbsp;.dmg</span>
-        <span class="dl-sub">Intel + Apple Silicon — 46 Mo</span>
-      </a>
-      <a class="secondary" href="#index">Explorer les fonctions</a>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Kubernetes · GitOps · application native macOS</p>
+      <h1>Le poste de pilotage<br/>de vos clusters,<br/><span class="it">enfin</span> lisible.</h1>
+      <p class="lede">Orbits réunit Kubernetes et GitHub dans une seule interface native. De la capsule en production jusqu'au commit qui l'a produite — avec shell intégré, navigateur de données et indicateurs de conformité.</p>
+      <div class="buttons">
+        <a class="dl" href="https://github.com/cyprienbrisset/orbit-studio-app/releases/latest/download/Orbits-0.1.0-universal.dmg">
+          <b>Télécharger · .dmg</b><small>Intel + Apple Silicon — 46 Mo</small>
+        </a>
+        <a class="ghost" href="#modules">Voir les modules ↓</a>
+      </div>
     </div>
 
-    <!-- Bandeau instrument (spec sheet) -->
-    <dl class="specsheet reveal d4">
-      <div><dt>Cible</dt><dd>Kubernetes, GitHub, ArgoCD / Flux</dd></div>
-      <div><dt>Runtime</dt><dd>Swift 6 · SwiftUI</dd></div>
-      <div><dt>Sécurité</dt><dd>Keychain · actions auditées</dd></div>
-      <div><dt>Origine</dt><dd>Wakastellar · France</dd></div>
-    </dl>
-  </section>
+    <aside class="readout">
+      <div class="rhead"><span class="dot"></span><span>Orbits · v0.1.0</span></div>
+      <dl>
+        <div class="row"><dt>Plateforme</dt><dd>macOS · universal</dd></div>
+        <div class="row"><dt>Runtime</dt><dd>Swift 6 · SwiftUI</dd></div>
+        <div class="row"><dt>Datastores</dt><dd class="ac">Postgres · Mongo · S3</dd></div>
+        <div class="row"><dt>Sécurité</dt><dd>Keychain · audit</dd></div>
+        <div class="row"><dt>Conformité</dt><dd>ISO · NIS2 · RGPD · HDS</dd></div>
+        <div class="row"><dt>État</dt><dd class="ok">disponible</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
 
-  <!-- CHAÎNE -->
-  <section class="chain">
-    <span class="chain-label">Traçabilité</span>
-    <div class="chain-row">
-      <span>commit</span><i></i><span>build</span><i></i><span>image</span><i></i><span>déploiement</span><i></i><span>capsule</span>
+<section class="trace">
+  <div class="wrap">
+    <span class="lbl">Traçabilité de bout en bout</span>
+    <div class="flow"><b>commit</b><i></i><b>build</b><i></i><b>image</b><i></i><b>déploiement</b><i></i><b>capsule</b></div>
+  </div>
+</section>
+
+<section id="modules" class="sec">
+  <div class="wrap">
+    <div class="sec-h"><span class="g">§</span><h2>Neuf modules, une console</h2><p>01 — 09</p></div>
+    <div class="grid">
+      <div class="cell"><div class="fn">01</div><h3>Capsules</h3><p>Pods en direct, santé, logs en suivi, <em>shell intégré</em> (PTY), describe & YAML.</p></div>
+      <div class="cell"><div class="fn">02</div><h3>Lancement</h3><p>Rollout, scale, rollback, port-forward. Colonnes commit & sync, dérive multi-environnement.</p></div>
+      <div class="cell"><div class="fn">03</div><h3>Galaxies</h3><p>Graphe de commits, PR, CI, arbre de dépendances, README & licence, comparaison de branches.</p></div>
+      <div class="cell"><div class="fn">04</div><h3>Données</h3><p>Navigateur natif Postgres / MongoDB / S3 — navigation, grille, requêtes en <em>lecture seule</em>.</p></div>
+      <div class="cell"><div class="fn">05</div><h3>Hangar</h3><p>Historique persistant des builds Kaniko & GitHub CI/CD, logs et tendances.</p></div>
+      <div class="cell"><div class="fn">06</div><h3>Journal de bord</h3><p>Audit, posture de conformité interactive (ISO 27001 · NIS2 · RGPD · HDS), sécurité CVE.</p></div>
+      <div class="cell"><div class="fn">07</div><h3>Station</h3><p>ArgoCD & Flux, certificats, secrets, réseau / mTLS, quotas, manifestes YAML.</p></div>
+      <div class="cell"><div class="fn">08</div><h3>Radar</h3><p>Alertes live et historique, activité GitHub (commits, PR, merges).</p></div>
+      <div class="cell"><div class="fn">09</div><h3>Topologie</h3><p>Carte 3D : galaxie = cluster, étoile = namespace, planète = workload.</p></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- INDEX DES FONCTIONS -->
-  <section id="index" class="index">
-    <header class="section-head">
-      <span class="num">§</span>
-      <h2>Neuf modules, une console</h2>
-    </header>
-    <ol class="features">
-      <li>
-        <span class="fnum">01</span>
-        <div><h3>Capsules</h3><p>Pods en direct, santé, logs en suivi, <em>shell intégré</em> (PTY), describe & YAML.</p></div>
-      </li>
-      <li>
-        <span class="fnum">02</span>
-        <div><h3>Lancement</h3><p>Rollout, scale, rollback, port-forward. Colonnes commit & sync, dérive multi-environnement.</p></div>
-      </li>
-      <li>
-        <span class="fnum">03</span>
-        <div><h3>Galaxies</h3><p>Graphe de commits, PR, CI, arbre de dépendances, README & licence, comparaison de branches.</p></div>
-      </li>
-      <li>
-        <span class="fnum">04</span>
-        <div><h3>Données</h3><p>Navigateur natif Postgres / MongoDB / S3 — navigation, aperçu en grille, requêtes en <em>lecture seule</em>.</p></div>
-      </li>
-      <li>
-        <span class="fnum">05</span>
-        <div><h3>Hangar</h3><p>Historique persistant des builds Kaniko & GitHub CI/CD, logs, tendances.</p></div>
-      </li>
-      <li>
-        <span class="fnum">06</span>
-        <div><h3>Journal de bord</h3><p>Audit complet, posture de conformité interactive (ISO 27001 · NIS2 · RGPD · HDS), sécurité CVE.</p></div>
-      </li>
-      <li>
-        <span class="fnum">07</span>
-        <div><h3>Station</h3><p>ArgoCD & Flux, certificats, secrets, réseau / mTLS, quotas, manifestes YAML.</p></div>
-      </li>
-      <li>
-        <span class="fnum">08</span>
-        <div><h3>Radar</h3><p>Alertes live et historique, activité GitHub (commits, PR, merges).</p></div>
-      </li>
-      <li>
-        <span class="fnum">09</span>
-        <div><h3>Topologie</h3><p>Carte 3D des clusters : galaxie = cluster, étoile = namespace, planète = workload.</p></div>
-      </li>
-    </ol>
-  </section>
-
-  <!-- INSTALLATION -->
-  <section class="install">
-    <header class="section-head">
-      <span class="num">↳</span>
-      <h2>Installation</h2>
-    </header>
-    <div class="install-grid">
-      <ol class="install-steps">
-        <li><b>01</b> Télécharger le <em>.dmg universel</em> (Intel + Apple Silicon).</li>
-        <li><b>02</b> Glisser <em>Orbits.app</em> dans <code>/Applications</code>.</li>
-        <li><b>03</b> Premier lancement — autoriser l'app non notarisée :</li>
+<section id="install" class="install">
+  <div class="wrap sec">
+    <div class="sec-h"><span class="g">↳</span><h2>Installation</h2></div>
+    <div class="ig">
+      <ol class="steps">
+        <li><b>01</b><span>Télécharger le <em>.dmg universel</em> (Intel + Apple Silicon).</span></li>
+        <li><b>02</b><span>Glisser <em>Orbits.app</em> dans <code>/Applications</code>.</span></li>
+        <li><b>03</b><span>Au premier lancement, autoriser l'app non notarisée :</span></li>
       </ol>
-      <pre class="term"><span class="prompt">$</span> xattr -dr com.apple.quarantine /Applications/Orbits.app</pre>
+      <pre class="term"><span class="p">$</span>xattr -dr com.apple.quarantine /Applications/Orbits.app</pre>
     </div>
-    <p class="disclaimer">Aucun secret en clair : les tokens restent dans le Keychain macOS. Les indicateurs de conformité sont des aides — validation RSSI requise.</p>
-  </section>
-</main>
+    <p class="note">Aucun secret en clair : les tokens restent dans le Keychain macOS, et chaque action d'écriture est tracée. Les indicateurs de conformité sont des aides à l'analyse — validation RSSI requise.</p>
+  </div>
+</section>
 
-<footer class="footer">
-  <div class="wordmark small">ORBITS</div>
-  <div class="foot-meta">
-    <span>© Wakastellar</span>
-    <span class="sep">/</span>
-    <span>Hébergement France</span>
-    <span class="sep">/</span>
-    <a href="https://github.com/cyprienbrisset/orbit-studio-app" target="_blank" rel="noopener">GitHub ↗</a>
+<footer class="foot">
+  <div class="wrap">
+    <div class="brand">ORBITS</div>
+    <div class="m"><span>© Wakastellar</span><span class="s">/</span><span>Hébergement France</span><span class="s">/</span><a href="https://github.com/cyprienbrisset/orbit-studio-app" target="_blank" rel="noopener">GitHub ↗</a></div>
   </div>
 </footer>
 
